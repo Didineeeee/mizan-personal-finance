@@ -1,0 +1,12 @@
+{
+  "name": "Mizan Personal Finance",
+  "short_name": "Mizan",
+  "description": "Private personal finance budgets, savings and credits.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f4ee",
+  "theme_color": "#f5f4ee",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
+
