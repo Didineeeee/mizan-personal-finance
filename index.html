@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f5f4ee">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Mizan">
+  <meta name="description" content="Your private, local-first personal finance dashboard.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <title>Mizan · Personal Finance</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Mizan home"><span class="brand-mark">M</span><span><b>Mizan</b><small>PERSONAL FINANCE</small></span></a>
+    <div class="head-actions"><button id="returnBtn" class="return-btn hidden" aria-label="Return to previous page">← <span>Return</span></button><span id="saveState" class="save-state">Saved on this device</span><button id="themeBtn" class="icon-btn" aria-label="Toggle dark mode">◐</button></div>
+  </header>
+  <main id="appMain">
+    <section id="homeView" class="view active">
+      <div class="welcome"><div><p class="eyebrow" id="todayText"></p><h1>Your money,<br><i>in good balance.</i></h1></div><button id="monthChip" class="month-chip"></button></div>
+      <div class="section-title top-title"><div><span class="eyebrow">YOUR CATEGORIES</span><h2>Available budgets</h2></div><button class="quiet-btn" data-open="budgets">Adjust <span>›</span></button></div>
+      <div id="categoryCards" class="category-stack"></div>
+      <section class="overview-block"><div class="section-title"><div><span class="eyebrow">YOUR MONTH</span><h2>Money overview</h2></div><button class="quiet-btn" data-open="savings">Details <span>›</span></button></div><div id="overviewGrid" class="overview-grid"></div></section>
+      <section class="overview-block"><div class="section-title"><div><span class="eyebrow">WEEKLY PICTURE</span><h2>Rollover balances</h2></div></div><div id="weeklyCards" class="weekly-grid"></div></section>
+      <section class="overview-block"><div class="section-title"><div><span class="eyebrow">CHECK IN</span><h2>Budget alerts</h2></div></div><div id="alertList" class="alert-list"></div></section>
+      <section class="overview-block"><div class="section-title"><div><span class="eyebrow">RECENT ACTIVITY</span><h2>Latest transactions</h2></div><button class="quiet-btn" data-open="transactions">See all <span>›</span></button></div><div id="recentList" class="list-card"></div></section>
+      <section id="reminderCard" class="reminder-card hidden"></section>
+    </section>
+
+    <section id="transactionsView" class="view">
+      <div class="page-heading"><span class="eyebrow">LEDGER</span><h1>Transactions</h1><p>Every confirmed movement, in one place.</p></div>
+      <div class="toolbar"><input id="transactionSearch" type="search" placeholder="Search transactions"><button class="outline-btn" id="exportCsvBtn">Export CSV</button></div>
+      <div id="transactionList" class="list-card"></div>
+    </section>
+
+    <section id="budgetsView" class="view">
+      <div class="page-heading"><span class="eyebrow">ALLOCATION</span><h1>Spending plan</h1><p>Enter IN-WEEK and WEEKEND. DIVERS fills the remaining amount automatically.</p></div>
+      <div class="settings-list monthly-net"><label>Net amount you want to budget this month <span><input id="monthlyNetInput" type="number" min="0" step="0.01"> DH</span></label></div>
+      <div id="budgetSummary" class="summary-card"></div>
+      <div class="allocation-list" id="allocationInputs"></div>
+      <div class="weekly-settings card-pad"><span class="eyebrow">WEEKLY AMOUNTS</span><p>Set the amount for each week. Monthly category totals use the actual number of weeks touched by this month. DIVERS shares the remaining amount evenly across the month.</p><label>IN-WEEK · each week <span><input id="inWeekWeekly" type="number" min="0" step="0.01"> DH</span></label><label>WEEKEND · each week <span><input id="weekendWeekly" type="number" min="0" step="0.01"> DH</span></label><label>DIVERS · each week <span><input id="diversWeekly" type="number" readonly> DH</span></label></div>
+    </section>
+
+    <section id="savingsView" class="view">
+      <div class="page-heading"><span class="eyebrow">SAVINGS</span><h1>Build your reserve</h1><p>A target is a plan. Deposits only count after confirmation.</p></div>
+      <div id="savingsHero" class="summary-card savings-summary"></div>
+      <div class="settings-list"><label>Monthly target <span><input id="savingsTargetInput" type="number" min="0" step="0.01"> DH</span></label><label>Opening accumulated savings <span><input id="savingsOpeningInput" type="number" min="0" step="0.01"> DH</span></label></div>
+      <div id="savingsActions" class="savings-actions"></div>
+      <div class="section-title"><div><span class="eyebrow">HISTORY</span><h2>Savings activity</h2></div></div><div id="savingsList" class="list-card"></div>
+    </section>
+
+    <section id="creditsView" class="view">
+      <div class="page-heading"><span class="eyebrow">OBLIGATIONS</span><h1>Credit management</h1><p>Track active balances and record repayments only when paid.</p></div>
+      <div id="creditSummary" class="summary-card"></div>
+      <form id="creditForm" class="form-card"><div class="eyebrow">ADD A CREDIT</div><label>Credit name<input name="name" required placeholder="e.g. Car loan"></label><div class="form-row"><label>Initial amount<input name="initial" type="number" min="0.01" step="0.01" required></label><label>Monthly installment<input name="installment" type="number" min="0.01" step="0.01" required></label></div><div class="form-row"><label>Due day<input name="dueDay" type="number" min="1" max="31" value="1"></label><label>Interest rate (optional)<input name="interest" type="number" min="0" step="0.01" placeholder="%"></label></div><div class="form-row"><label>Start date<input name="startDate" type="date"></label><label>Expected end date<input name="endDate" type="date"></label></div><label>Notes (optional)<input name="note" placeholder="Details"></label><button class="primary-btn" type="submit">Add credit</button></form>
+      <div class="section-title"><div><span class="eyebrow">CREDIT HISTORY</span><h2>All credits</h2></div></div><div id="creditList" class="list-card"></div>
+    </section>
+
+    <section id="reportsView" class="view">
+      <div class="page-heading"><span class="eyebrow">MONTHLY RECORD</span><h1>Reports</h1><p>Reports are based on saved transactions and month-end confirmations.</p></div>
+      <div id="reportSummary" class="summary-card"></div>
+      <div id="reportDetails" class="report-details"></div>
+      <div class="report-actions"><button id="closeMonthBtn" class="primary-btn">Confirm and close this month</button><button id="reportCsvBtn" class="outline-btn">Export monthly CSV</button><button id="backupBtn" class="outline-btn">Download full backup</button><label class="outline-btn file-label">Restore backup<input id="restoreInput" type="file" accept="application/json"></label></div>
+      <div class="section-title"><div><span class="eyebrow">SAVED MONTHS</span><h2>History</h2></div></div><div id="reportHistory" class="list-card"></div>
+    </section>
+
+    <section id="settingsView" class="view">
+      <div class="page-heading"><span class="eyebrow">PREFERENCES</span><h1>Settings</h1><p>Change the values used by your monthly plan.</p></div>
+      <div class="settings-list"><label>Monthly salary <span><input id="salaryInput" type="number" min="0" step="0.01"> DH</span></label><label>Monthly savings target <span><input id="settingsTargetInput" type="number" min="0" step="0.01"> DH</span></label><label>Opening savings balance <span><input id="settingsSavingsInput" type="number" min="0" step="0.01"> DH</span></label><label>Currency <span class="fixed-value">MAD · DH</span></label><label>Monthly reminder date <span class="fixed-value" id="reminderDateValue"></span></label></div>
+      <form id="holidayForm" class="form-card"><div class="eyebrow">MOROCCAN BANK HOLIDAYS</div><p>Add or remove dates to adjust the reminder day. Format: YYYY-MM-DD.</p><div class="form-row"><input name="date" type="date" required><button class="outline-btn" type="submit">Add holiday</button></div><div id="holidayList" class="holiday-list"></div></form>
+      <div class="privacy-note"><b>Private by design</b><p>Transactions and settings stay in this browser's local database. Nothing is sent to a server. Download regular backups and keep them somewhere safe.</p></div>
+      <div class="report-actions"><button id="resetBtn" class="danger-btn">Reset all data</button></div>
+    </section>
+  </main>
+
+  <button id="quickAdd" class="quick-add"><span>＋</span> Add expense</button>
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-item active" data-view="home"><span>⌂</span>Home</button><button class="nav-item" data-view="transactions"><span>⇄</span>Activity</button><button class="nav-item" data-view="budgets"><span>▤</span>Budgets</button><button class="nav-item" data-view="savings"><span>✧</span>Savings</button><button class="nav-item" data-view="settings"><span>⚙</span>Settings</button>
+  </nav>
+
+  <dialog id="transactionDialog" class="sheet-dialog"><form id="transactionForm" method="dialog"><div class="sheet-head"><div><span class="eyebrow">NEW RECORD</span><h2 id="transactionDialogTitle">Add expense</h2></div><button type="button" class="icon-btn" id="closeTransaction">×</button></div><input type="hidden" name="id"><label>Type<select name="kind"><option value="expense">Expense</option><option value="income">Additional income</option><option value="transfer">Transfer</option><option value="saving">Savings deposit</option><option value="credit">Credit repayment</option><option value="adjustment">Manual balance correction</option></select></label><label>Amount in DH<input name="amount" type="number" min="0.01" step="0.01" required placeholder="0.00" inputmode="decimal"></label><label id="categoryField">Category<select name="category"><option>IN-WEEK</option><option>WEEKEND</option><option>DIVERS</option></select></label><label id="adjustmentDirectionField" class="hidden">Correction<select name="adjustmentDirection"><option value="1">Add to balance</option><option value="-1">Subtract from balance</option></select></label><label id="destinationField" class="hidden">Transfer to<select name="to"><option>IN-WEEK</option><option>WEEKEND</option><option>DIVERS</option><option>SAVINGS</option></select></label><label id="creditField" class="hidden">Credit<select name="creditId"></select></label><label id="titleField">Title (optional)<input name="description" maxlength="100" placeholder="e.g. groceries, repair"></label><label>Date and time<input name="date" type="datetime-local" required></label><p class="form-hint">Saving this record immediately updates its category balance.</p><button class="primary-btn" type="submit">Save transaction</button></form></dialog>
+
+  <dialog id="closeDialog" class="sheet-dialog"><form id="closeForm" method="dialog"><div class="sheet-head"><div><span class="eyebrow">MONTH-END REVIEW</span><h2>Confirm this month</h2></div><button type="button" class="icon-btn" id="closeMonthX">×</button></div><p class="form-hint">Only enter amounts you actually received or deposited. This saves a permanent monthly snapshot.</p><label>Actual salary received<input name="salary" type="number" min="0" step="0.01" required></label><label>Additional income received<input name="extra" type="number" min="0" step="0.01" value="0"></label><label>Actual savings deposited<input name="saving" type="number" min="0" step="0.01" required></label><label>Fixed obligations paid<input name="fixed" type="number" min="0" step="0.01" value="0"></label><div id="closePreview" class="close-preview"></div><button class="primary-btn" type="submit">Confirm month and save report</button></form></dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
